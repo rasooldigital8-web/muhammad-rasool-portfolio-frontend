@@ -1,0 +1,19 @@
+.navbar { position: fixed; z-index: 50; top: 0; left: 0; width: 100%; height: 82px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100vw - 1180px) / 2)); color: white; border-bottom: 1px solid rgba(255,255,255,.08); transition: 200ms ease; }
+.navbar.scrolled { height: 68px; background: rgba(11,16,32,.96); backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Manrope', sans-serif; font-weight: 800; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: var(--ink); font-size: 16px; }
+.nav-links { display: flex; align-items: center; gap: 34px; font-size: 14px; }
+.nav-links > a:not(.nav-contact) { color: rgba(255,255,255,.78); }
+.nav-links > a:hover { color: var(--lime); }
+.nav-contact { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 3px; }
+.menu-button { display: none; border: 0; background: none; }
+
+@media (max-width: 760px) {
+  .navbar { height: 68px; }
+  .menu-button { display: flex; width: 38px; height: 38px; flex-direction: column; justify-content: center; gap: 5px; padding: 8px; }
+  .menu-button span { display: block; width: 22px; height: 2px; background: white; }
+  .nav-links { display: none; position: absolute; top: 68px; left: 18px; right: 18px; flex-direction: column; align-items: stretch; gap: 0; padding: 12px; background: #11162b; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 14px; }
+  .nav-contact { justify-content: space-between; margin-top: 4px; }
+}
