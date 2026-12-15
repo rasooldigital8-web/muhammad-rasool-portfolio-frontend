@@ -8,6 +8,19 @@ export default function Contact({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const normalizeWhatsAppUrl = (value) => {
+    if (!value) return 'https://wa.me/923350720157';
+
+    const trimmed = String(value).trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+    let digits = trimmed.replace(/\D/g, '');
+    if (digits.startsWith('0')) digits = `92${digits.slice(1)}`;
+    if (!digits.startsWith('92') && digits.length === 10) digits = `92${digits}`;
+
+    return digits ? `https://wa.me/${digits}` : 'https://wa.me/923350720157';
+  };
+  const whatsappHref = normalizeWhatsAppUrl(whatsappUrl);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -45,7 +58,7 @@ export default function Contact({
               <span>✉</span>
               <div><small>Email me</small><strong>{email}</strong></div>
             </a>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer">
+            <a href={whatsappHref} target="_blank" rel="noreferrer">
               <span>◉</span>
               <div><small>WhatsApp</small><strong>Start a conversation</strong></div>
             </a>
