@@ -13,7 +13,13 @@ export default function Hero() {
           </p>
           <div className="hero-actions">
             <a className="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
-            <a className="text-link" href="/resume/Rasool_Jani_CV.pdf" target="_blank" rel="noreferrer">
+            <a
+              className="text-link"
+              href="/resume/Muhammad_Rasool_CV%20(1).pdf"
+              download="Muhammad_Rasool_CV.pdf"
+              target="_blank"
+              rel="noreferrer"
+            >
               Download resume <span>↓</span>
             </a>
           </div>
