@@ -1,6 +1,7 @@
-const API_URL =
+const API_URL = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? 'http://127.0.0.1:3000' : '');
+  (import.meta.env.DEV ? 'http://127.0.0.1:3000' : '')
+).replace(/\/+$/, '');
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem('portfolio_auth_token');
@@ -11,10 +12,17 @@ export async function apiRequest(path, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (error) {
+    throw new Error(
+      `Cannot reach the API at ${API_URL || window.location.origin}. Check VITE_API_URL, the backend deployment, and CORS.`,
+    );
+  }
 
   const contentType = response.headers.get('content-type') || '';
   const data = contentType.includes('application/json')
