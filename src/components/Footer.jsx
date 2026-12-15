@@ -2,8 +2,8 @@ export default function Footer({
   name = 'Muhammad Rasool',
   tagline = 'Building useful digital experiences.',
   email = 'rasooljani768@gmail.com',
-  linkedIn = '#',
-  github = '#',
+  linkedIn = 'https://www.linkedin.com/in/muhammad-rasool1/',
+  github = 'https://github.com/rasooldigital8-web',
 }) {
   const year = new Date().getFullYear();
 
