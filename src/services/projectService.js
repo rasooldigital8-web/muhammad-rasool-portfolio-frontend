@@ -31,5 +31,6 @@ function normalizeProject(project) {
     id: project.id || project._id,
     label: project.label || 'View project ↗',
     accent: project.accent || 'purple',
+    link: project.link || project.href || '',
   };
 }

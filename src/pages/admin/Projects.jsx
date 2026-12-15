@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { createProject, deleteProject, getProjects } from '../../services/projectService.js';
+import {
+  createProject,
+  deleteProject,
+  getProjects,
+  updateProject,
+} from '../../services/projectService.js';
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
@@ -8,12 +13,13 @@ export default function Projects() {
   const [imageLoading, setImageLoading] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSaved, setFormSaved] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
 
   useEffect(() => {
     getProjects().then(setProjects).catch((error) => setFormError(error.message));
   }, []);
 
-  const addProject = async (event) => {
+  const saveProject = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     setFormError('');
@@ -34,17 +40,26 @@ export default function Projects() {
 
     const imageUrl = String(data.get('imageUrl') || '').trim();
     try {
-      const created = await createProject({
-      name,
-      type,
-      status: data.get('status'),
-      description,
-      image: imageUrl || imagePreview,
-      accent: 'purple',
-      detail: String(data.get('detail') || '').trim() || 'Custom portfolio project',
-      label: 'View project ↗',
-      });
-      setProjects((items) => [created, ...items]);
+      const projectData = {
+        name,
+        type,
+        status: data.get('status'),
+        description,
+        image: imageUrl || imagePreview,
+        accent: 'purple',
+        detail: String(data.get('detail') || '').trim() || 'Custom portfolio project',
+        label: String(data.get('label') || '').trim() || 'View project ↗',
+        link: String(data.get('link') || '').trim(),
+      };
+
+      if (editingProject) {
+        const updated = await updateProject(editingProject.id, projectData);
+        setProjects((items) => items.map((item) => (item.id === updated.id ? updated : item)));
+        setEditingProject(null);
+      } else {
+        const created = await createProject(projectData);
+        setProjects((items) => [created, ...items]);
+      }
       form.reset();
       setImagePreview('');
       setShowForm(false);
@@ -52,6 +67,21 @@ export default function Projects() {
     } catch (error) {
       setFormError(error.message || 'The project could not be saved.');
     }
+  };
+
+  const startEditing = (project) => {
+    setEditingProject(project);
+    setImagePreview(project.image || '');
+    setFormError('');
+    setFormSaved(false);
+    setShowForm(true);
+  };
+
+  const cancelEditing = () => {
+    setEditingProject(null);
+    setImagePreview('');
+    setFormError('');
+    setShowForm(false);
   };
 
   const handleImageFile = (event) => {
@@ -105,19 +135,35 @@ export default function Projects() {
     <div className="admin-page">
       <header className="admin-page-header">
         <div><p>Portfolio</p><h1>Projects</h1></div>
-        <button className="admin-button" type="button" onClick={() => setShowForm((value) => !value)}>+ Add project</button>
+        <button
+          className="admin-button"
+          type="button"
+          onClick={() => {
+            if (showForm) {
+              cancelEditing();
+            } else {
+              setEditingProject(null);
+              setImagePreview('');
+              setShowForm(true);
+            }
+          }}
+        >
+          {showForm ? 'Close form' : '+ Add project'}
+        </button>
       </header>
       {showForm && (
-        <form className="project-form" onSubmit={addProject}>
-          <label>Project name<input name="name" required placeholder="Project name" /></label>
-          <label>Project type<input name="type" required placeholder="Website or application" /></label>
-          <label>Status<select name="status"><option>Published</option><option>Draft</option></select></label>
-          <label>Project detail<input name="detail" placeholder="React · API · UI/UX" /></label>
+        <form className="project-form" onSubmit={saveProject}>
+          <label>Project name<input name="name" required placeholder="Project name" defaultValue={editingProject?.name || ''} /></label>
+          <label>Project type<input name="type" required placeholder="Website or application" defaultValue={editingProject?.type || ''} /></label>
+          <label>Status<select name="status" defaultValue={editingProject?.status || 'Published'}><option>Published</option><option>Draft</option></select></label>
+          <label>Project detail<input name="detail" placeholder="React · API · UI/UX" defaultValue={editingProject?.detail || ''} /></label>
+          <label>Project link<input name="link" type="url" placeholder="https://example.com" defaultValue={editingProject?.link || ''} /></label>
+          <label>Button text<input name="label" placeholder="View project" defaultValue={editingProject?.label || ''} /></label>
           <label className="project-description">
             Description
-            <textarea name="description" rows="3" required placeholder="Describe the project..." />
+            <textarea name="description" rows="3" required placeholder="Describe the project..." defaultValue={editingProject?.description || ''} />
           </label>
-          <label>Image URL<input name="imageUrl" type="url" placeholder="https://example.com/project.jpg" /></label>
+          <label>Image URL<input name="imageUrl" type="url" placeholder="https://example.com/project.jpg" defaultValue={editingProject?.image?.startsWith('data:image/') ? '' : editingProject?.image || ''} /></label>
           <label>
             Or upload image
             <input name="imageFile" type="file" accept="image/*" onChange={handleImageFile} />
@@ -127,9 +173,12 @@ export default function Projects() {
               <img src={imagePreview} alt="Project preview" />
             </div>
           )}
-          <button className="admin-button" type="submit" disabled={imageLoading}>
-            {imageLoading ? 'Loading image...' : 'Save project'}
-          </button>
+          <div className="project-form-actions">
+            <button className="admin-button" type="submit" disabled={imageLoading}>
+              {imageLoading ? 'Loading image...' : editingProject ? 'Update project' : 'Save project'}
+            </button>
+            {editingProject && <button className="admin-button admin-button-secondary" type="button" onClick={cancelEditing}>Cancel</button>}
+          </div>
           {formError && <p className="project-form-error" role="alert">{formError}</p>}
         </form>
       )}
@@ -141,7 +190,10 @@ export default function Projects() {
           <div className="project-row" key={project.id}>
             <strong>{project.name}</strong><span>{project.type}</span>
             <span className={project.status === 'Published' ? 'status published' : 'status draft'}>{project.status}</span>
-            <button type="button" onClick={() => removeProject(project.id)}>Delete</button>
+            <div className="project-row-actions">
+              <button type="button" onClick={() => startEditing(project)}>Edit</button>
+              <button type="button" onClick={() => removeProject(project.id)}>Delete</button>
+            </div>
           </div>
         ))}
       </section>

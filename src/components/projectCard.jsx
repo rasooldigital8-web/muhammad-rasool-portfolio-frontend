@@ -5,10 +5,12 @@ export default function ProjectCard({
   detail,
   label = 'View project ↗',
   href = '#contact',
+  link,
   index = 0,
   image,
   description,
 }) {
+  const projectLink = link || href;
   return (
     <article className="project-card">
       <div className={`project-preview ${accent}`}>
@@ -48,7 +50,14 @@ export default function ProjectCard({
       </div>
       <div className="project-info">
         <div><h3>{name}</h3><p>{type}</p></div>
-        <a href={href} aria-label={`Ask about ${name}`}>{label}</a>
+        <a
+          href={projectLink}
+          aria-label={`Ask about ${name}`}
+          target={projectLink?.startsWith('http') ? '_blank' : undefined}
+          rel={projectLink?.startsWith('http') ? 'noreferrer' : undefined}
+        >
+          {label}
+        </a>
       </div>
       {description && <p className="project-description-text">{description}</p>}
       {detail && <small>{detail}</small>}
