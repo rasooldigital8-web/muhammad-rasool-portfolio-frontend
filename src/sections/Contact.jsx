@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { submitContact } from '../services/contactService.js';
+import { normalizeWhatsAppUrl } from '../utils/normalizeWhatsAppUrl.js';
 
 export default function Contact({
   email = 'rasooljani768@gmail.com',
@@ -8,18 +9,6 @@ export default function Contact({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const normalizeWhatsAppUrl = (value) => {
-    if (!value) return 'https://wa.me/923350720157';
-
-    const trimmed = String(value).trim();
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-
-    let digits = trimmed.replace(/\D/g, '');
-    if (digits.startsWith('0')) digits = `92${digits.slice(1)}`;
-    if (!digits.startsWith('92') && digits.length === 10) digits = `92${digits}`;
-
-    return digits ? `https://wa.me/${digits}` : 'https://wa.me/923350720157';
-  };
   const whatsappHref = normalizeWhatsAppUrl(whatsappUrl);
 
   const handleSubmit = async (event) => {

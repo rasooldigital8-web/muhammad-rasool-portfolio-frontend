@@ -10,11 +10,13 @@ import Process from '../sections/Process.jsx';
 import Skills from '../sections/Skills.jsx';
 import Contact from '../sections/Contact.jsx';
 import Testimonials from '../sections/Testimonials.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import { useEffect, useState } from 'react';
 import { getSettings } from '../services/settingsService.js';
 
 export default function Home() {
   const [settings, setSettings] = useState({});
+  const whatsappUrl = settings.whatsapp || 'https://wa.me/923350720157';
 
   useEffect(() => {
     getSettings().catch(() => undefined).then((value) => setSettings(value || {}));
@@ -39,8 +41,9 @@ export default function Home() {
       <Testimonials />
       <Contact
         email={settings.email || 'rasooljani768@gmail.com'}
-        whatsappUrl={settings.whatsapp || 'https://wa.me/923350720157'}
+        whatsappUrl={whatsappUrl}
       />
+      <WhatsAppButton whatsappUrl={whatsappUrl} />
     </main>
   );
 }
